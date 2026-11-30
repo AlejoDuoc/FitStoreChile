@@ -159,8 +159,18 @@ const Carrito = ({ cart, onRemove, onClear, onCheckout, usuario, productos = [] 
 
           <div className="summary-box mt-4 p-4 border border-secondary bg-dark text-white rounded">
             <div className="d-flex justify-content-between mb-2">
-              <span className="text-muted">Subtotal de productos:</span>
+              <span className="text-muted">Subtotal de productos (Bruto):</span>
               <span className="fw-semibold">${subtotal.toLocaleString('es-CL')}</span>
+            </div>
+
+            {/* Desglose de Impuestos (19% IVA Legal Chile) */}
+            <div className="d-flex justify-content-between mb-2 small">
+              <span className="text-muted">Subtotal Neto (sin IVA):</span>
+              <span className="text-light-silver">${Math.round((subtotal - descuento) / 1.19).toLocaleString('es-CL')}</span>
+            </div>
+            <div className="d-flex justify-content-between mb-2 small">
+              <span className="text-muted">IVA Incluido (19%):</span>
+              <span className="text-light-silver">${((subtotal - descuento) - Math.round((subtotal - descuento) / 1.19)).toLocaleString('es-CL')}</span>
             </div>
             
             {usuario?.tieneDescuento && (
@@ -180,9 +190,9 @@ const Carrito = ({ cart, onRemove, onClear, onCheckout, usuario, productos = [] 
                   <Button variant="outline-light" onClick={onClear}>
                     Vaciar Carrito
                   </Button>
-                  <Button variant="warning" className="fw-bold px-4 text-dark" onClick={handlePago}>
-                    Proceder al Pago & Descontar Stock
-                  </Button>
+                  <Link to="/checkout" className="btn btn-warning fw-bold px-4 text-dark">
+                    Proceder al Checkout & Pago →
+                  </Link>
                 </div>
               </div>
             </div>

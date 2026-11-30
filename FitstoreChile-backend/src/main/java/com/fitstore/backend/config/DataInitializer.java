@@ -30,6 +30,17 @@ public class DataInitializer {
                 usuarioRepository.save(admin);
             }
 
+            if (!usuarioRepository.existsByEmail("vendedor@fitstore.cl")) {
+                Usuario vendedor = new Usuario();
+                vendedor.setNombre("Vendedor FitStore");
+                vendedor.setEmail("vendedor@fitstore.cl");
+                vendedor.setPassword(passwordEncoder.encode("vendedor123"));
+                vendedor.setEdad(28);
+                vendedor.setRol("ROLE_VENDEDOR");
+                vendedor.setTieneDescuento(false);
+                usuarioRepository.save(vendedor);
+            }
+
             if (productoRepository.count() == 0) {
                 List<Producto> productos = List.of(
                     new Producto(null, "Polera Oversize Gym", "Ropa Deportiva", 15990, 14,

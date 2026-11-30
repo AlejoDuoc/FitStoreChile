@@ -112,3 +112,29 @@ export const descontarStockApi = async (id, cantidad) => {
   if (!res.ok) throw new Error('Error al descontar stock');
   return res.json();
 };
+
+export const crearOrdenApi = async (orden) => {
+  const res = await fetch(`${BASE_URL}/ordenes`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify(orden)
+  });
+  if (!res.ok) throw new Error('Error al registrar la orden');
+  return res.json();
+};
+
+export const getOrdenesApi = async () => {
+  const res = await fetch(`${BASE_URL}/ordenes`, {
+    headers: authHeaders()
+  });
+  if (!res.ok) throw new Error('Error al obtener órdenes');
+  return res.json();
+};
+
+export const getOrdenPorIdApi = async (id) => {
+  const res = await fetch(`${BASE_URL}/ordenes/${id}`, {
+    headers: authHeaders()
+  });
+  if (!res.ok) throw new Error('Orden no encontrada');
+  return res.json();
+};

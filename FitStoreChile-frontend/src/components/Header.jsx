@@ -28,6 +28,11 @@ const Header = ({ cartCount, busqueda = '', onBusquedaChange = () => {}, usuario
             <Nav.Link as={Link} to="/catalogo">Catálogo</Nav.Link>
             <Nav.Link as={Link} to="/categorias">Categorías</Nav.Link>
             <Nav.Link as={Link} to="/nosotros">Nosotros</Nav.Link>
+            {(usuario?.rol === 'vendedor' || usuario?.rol === 'admin') && (
+              <Nav.Link as={Link} to="/ventas" className="text-warning fw-bold">
+                Panel Ventas
+              </Nav.Link>
+            )}
           </Nav>
 
           <div className="navbar-search flex-grow-1 mx-lg-3 my-2 my-lg-0">
@@ -49,6 +54,8 @@ const Header = ({ cartCount, busqueda = '', onBusquedaChange = () => {}, usuario
                   </span>
                   {usuario.rol === 'admin' ? (
                     <Badge bg="warning" text="dark" className="text-uppercase fw-bold" style={{ fontSize: '0.65rem' }}>Admin</Badge>
+                  ) : usuario.rol === 'vendedor' ? (
+                    <Badge bg="info" text="dark" className="text-uppercase fw-bold" style={{ fontSize: '0.65rem' }}>Vendedor</Badge>
                   ) : (
                     <Badge bg="secondary" className="text-uppercase" style={{ fontSize: '0.65rem' }}>Cliente</Badge>
                   )}

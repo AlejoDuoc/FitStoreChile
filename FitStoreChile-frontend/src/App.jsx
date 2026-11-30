@@ -10,7 +10,11 @@ import Registro from './components/Registro.jsx';
 import Categorias from './components/Categorias.jsx';
 import Footer from './components/Footer.jsx';
 import AdminModal from './components/AdminModal.jsx';
-import { getProductosApi, crearProductoApi, actualizarProductoApi, eliminarProductoApi, descontarStockApi } from './api.js';
+import Checkout from './components/Checkout.jsx';
+import CompraExitosa from './components/CompraExitosa.jsx';
+import CompraFallida from './components/CompraFallida.jsx';
+import PanelVentas from './components/PanelVentas.jsx';
+import { getProductosApi, crearProductoApi, actualizarProductoApi, eliminarProductoApi, descontarStockApi, crearOrdenApi } from './api.js';
 import { getStoredProducts, saveStoredProducts } from './productos.js';
 
 function App() {
@@ -46,11 +50,17 @@ function App() {
 
   const handleLogin = (user, token) => {
     if (!user) return;
-    const esAdmin = user.rol && user.rol.toUpperCase().includes('ADMIN');
+    const rolUpper = (user.rol || '').toUpperCase();
+    const esAdmin = rolUpper.includes('ADMIN');
+    const esVendedor = rolUpper.includes('VENDEDOR');
+
+    const rolNormalizado = esAdmin ? 'admin' : esVendedor ? 'vendedor' : 'cliente';
+    const rolSpringNormalizado = esAdmin ? 'ROLE_ADMIN' : esVendedor ? 'ROLE_VENDEDOR' : 'ROLE_CLIENTE';
+
     const usuarioFormateado = {
       ...user,
-      rol: esAdmin ? 'admin' : 'cliente',
-      rolSpring: esAdmin ? 'ROLE_ADMIN' : 'ROLE_CLIENTE'
+      rol: rolNormalizado,
+      rolSpring: rolSpringNormalizado
     };
     setUsuario(usuarioFormateado);
     try {
@@ -91,20 +101,23 @@ function App() {
 
   const clearCart = () => setCart([]);
 
-  const handleCheckout = async (itemsComprados) => {
-    // Descontar en backend si está disponible
-    for (const item of itemsComprados) {
-      try {
-        await descontarStockApi(item.id, item.cantidad);
-      } catch (err) {
-        console.warn(`No se pudo actualizar stock en API para item ${item.id}:`, err.message);
-      }
+  const handleCheckout = async (datosOrden) => {
+    let ordenGuardada = null;
+    try {
+      ordenGuardada = await crearOrdenApi(datosOrden);
+    } catch (err) {
+      console.warn('No se pudo guardar la orden en la API:', err.message);
+      ordenGuardada = {
+        ...datosOrden,
+        id: Math.floor(1000 + Math.random() * 9000),
+        fechaCreacion: new Date().toISOString()
+      };
     }
 
-    // Actualizar estado local
+    // Actualizar estado local descontando el stock
     setProductos(prevProductos => {
       const actualizados = prevProductos.map(prod => {
-        const itemComprado = itemsComprados.find(i => i.id === prod.id);
+        const itemComprado = (datosOrden.items || []).find(i => i.productoId === prod.id || i.id === prod.id);
         if (itemComprado) {
           const nuevoStock = Math.max(0, prod.stock - itemComprado.cantidad);
           return { ...prod, stock: nuevoStock };
@@ -116,6 +129,7 @@ function App() {
     });
 
     clearCart();
+    return ordenGuardada;
   };
 
   const handleAddProduct = async (nuevoProducto) => {
@@ -209,6 +223,33 @@ function App() {
                     />
                   )
                   : <Navigate to="/login" replace />
+              }
+            />
+            <Route
+              path="/checkout"
+              element={
+                usuario ? (
+                  <Checkout
+                    cart={cart}
+                    productos={productos}
+                    usuario={usuario}
+                    onCompletarOrden={handleCheckout}
+                  />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
+            />
+            <Route path="/compra-exitosa" element={<CompraExitosa />} />
+            <Route path="/compra-fallida" element={<CompraFallida />} />
+            <Route
+              path="/ventas"
+              element={
+                usuario?.rol === 'vendedor' || usuario?.rol === 'admin' ? (
+                  <PanelVentas productos={productos} usuario={usuario} />
+                ) : (
+                  <Navigate to="/" replace />
+                )
               }
             />
             <Route path="/nosotros" element={<Nosotros />} />
