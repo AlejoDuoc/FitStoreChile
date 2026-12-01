@@ -114,6 +114,13 @@ function App() {
       };
     }
 
+    try {
+      const ordenesLocales = JSON.parse(localStorage.getItem('fitstore_ordenes') || '[]');
+      localStorage.setItem('fitstore_ordenes', JSON.stringify([ordenGuardada, ...ordenesLocales]));
+    } catch (e) {
+      console.error(e);
+    }
+
     // Actualizar estado local descontando el stock
     setProductos(prevProductos => {
       const actualizados = prevProductos.map(prod => {

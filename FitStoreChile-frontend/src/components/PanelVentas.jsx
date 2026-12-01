@@ -15,52 +15,41 @@ const PanelVentas = ({ productos = [], usuario }) => {
   }, []);
 
   const cargarOrdenes = async () => {
+    setCargando(true);
+    let ordenesApi = [];
+    let ordenesLocales = [];
+
     try {
-      setCargando(true);
-      const data = await getOrdenesApi();
-      setOrdenes(data);
-    } catch (err) {
-      // Fallback con órdenes de demostración si la API está offline o vacía
-      setOrdenes([
-        {
-          id: 1001,
-          clienteNombre: 'Carlos Henríquez',
-          clienteEmail: 'carlos.h@duocuc.cl',
-          direccionEntrega: 'Av. Providencia 1234, Providencia, Santiago',
-          telefono: '+56 9 8765 4321',
-          metodoPago: 'TARJETA_CREDITO',
-          subtotalNeto: 33605,
-          iva: 6385,
-          descuento: 8000,
-          totalFinal: 35990,
-          estado: 'COMPLETADA',
-          fechaCreacion: '2026-11-29T14:30:00',
-          items: [
-            { id: 1, productoId: 511, nombreProducto: 'Proteína Whey Isolate 2kg', cantidad: 1, precioUnitario: 16990, subtotal: 16990 },
-            { id: 2, productoId: 512, nombreProducto: 'Creatina Monohidratada 300g', cantidad: 1, precioUnitario: 16990, subtotal: 16990 }
-          ]
-        },
-        {
-          id: 1002,
-          clienteNombre: 'Valentina Soto',
-          clienteEmail: 'v.soto@gmail.com',
-          direccionEntrega: 'Calle Los Leones 450, Providencia, Santiago',
-          telefono: '+56 9 9876 5432',
-          metodoPago: 'TRANSFERENCIA',
-          subtotalNeto: 17638,
-          iva: 3352,
-          descuento: 0,
-          totalFinal: 24980,
-          estado: 'COMPLETADA',
-          fechaCreacion: '2026-11-28T11:15:00',
-          items: [
-            { id: 3, productoId: 502, nombreProducto: 'Calza Compresión Pro', cantidad: 1, precioUnitario: 20990, subtotal: 20990 }
-          ]
-        }
-      ]);
-    } finally {
-      setCargando(false);
+      ordenesLocales = JSON.parse(localStorage.getItem('fitstore_ordenes') || '[]');
+    } catch {
+      ordenesLocales = [];
     }
+
+    try {
+      ordenesApi = await getOrdenesApi();
+    } catch {
+      ordenesApi = [];
+    }
+
+    // Combinar órdenes de la API con las guardadas localmente sin duplicar IDs
+    const mapa = new Map();
+    for (const ord of ordenesApi) {
+      mapa.set(ord.id, ord);
+    }
+    for (const ord of ordenesLocales) {
+      if (!mapa.has(ord.id)) {
+        mapa.set(ord.id, ord);
+      }
+    }
+
+    const combinadas = Array.from(mapa.values()).sort((a, b) => {
+      const fechaA = a.fechaCreacion ? new Date(a.fechaCreacion).getTime() : 0;
+      const fechaB = b.fechaCreacion ? new Date(b.fechaCreacion).getTime() : 0;
+      return fechaB - fechaA;
+    });
+
+    setOrdenes(combinadas);
+    setCargando(false);
   };
 
   const ordenesFiltradas = ordenes.filter(ord => {

@@ -288,13 +288,13 @@ const Home = ({ productos = [], onAddToCart, usuario, onOpenAdmin }) => {
                         )}
                       </div>
 
-                      <h3 className="product-card-name text-white">{producto.nombre}</h3>
-                      <p className="product-card-desc text-light-silver">{producto.descripcion}</p>
+                      <h3 className="product-card-name">{producto.nombre}</h3>
+                      <p className="product-card-desc">{producto.descripcion}</p>
 
                       <div className="product-card-footer mt-auto pt-3">
                         <div className="product-price-column">
                           <span className="price-main">${producto.precio.toLocaleString('es-CL')}</span>
-                          <span className="stock-note text-light-silver">
+                          <span className="stock-note">
                             {sinStock ? 'Sin stock disponible' : pocoStock ? `Solo ${producto.stock} en bodega` : `${producto.stock} disponibles`}
                           </span>
                         </div>

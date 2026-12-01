@@ -1,9 +1,0 @@
-﻿node_modules/
-dist/
-target/
-*.log
-*.zip
-*.pem
-FitStoreChile-main/
-coverage/
-Chrome Headless*/

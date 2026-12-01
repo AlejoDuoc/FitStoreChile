@@ -1,18 +1,24 @@
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\config\DataInitializer.java
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\config\SecurityConfig.java
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\config\SwaggerConfig.java
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\controller\AuthController.java
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\controller\ProductoController.java
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\controller\UsuarioController.java
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\dto\AuthResponse.java
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\dto\LoginRequest.java
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\dto\RegistroRequest.java
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\FitstoreBackendApplication.java
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\model\Producto.java
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\model\Usuario.java
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\repository\ProductoRepository.java
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\repository\UsuarioRepository.java
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\security\JwtAuthFilter.java
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\security\JwtUtil.java
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\service\AuthService.java
-C:\Users\av-alumno\Downloads\fitstore-backend\src\main\java\com\fitstore\backend\service\ProductoService.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\config\DataInitializer.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\config\SecurityConfig.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\config\SwaggerConfig.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\controller\AuthController.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\controller\OrdenController.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\controller\ProductoController.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\controller\UsuarioController.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\dto\AuthResponse.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\dto\LoginRequest.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\dto\OrdenRequest.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\dto\RegistroRequest.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\FitstoreBackendApplication.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\model\DetalleOrden.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\model\Orden.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\model\Producto.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\model\Usuario.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\repository\OrdenRepository.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\repository\ProductoRepository.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\repository\UsuarioRepository.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\security\JwtAuthFilter.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\security\JwtUtil.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\service\AuthService.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\service\OrdenService.java
+C:\Users\aleme\Downloads\importante\alejo\duoc\full stak 2\FitStoreChile_Entrega_Final\FitstoreChile-backend\src\main\java\com\fitstore\backend\service\ProductoService.java

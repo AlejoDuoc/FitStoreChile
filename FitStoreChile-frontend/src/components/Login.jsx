@@ -39,19 +39,51 @@ const Login = ({ onLogin }) => {
       navigate('/');
     } catch (err) {
       if (err.isHttpError) {
+        const msg = (err.message || '').toLowerCase();
+        if (msg.includes('no encontrado') || msg.includes('no existe') || err.status === 404) {
+          navigate('/registro', {
+            state: {
+              emailPrefill: email,
+              aviso: 'Esta cuenta no está registrada. Completa tu registro para ingresar.'
+            }
+          });
+          return;
+        }
         setError(err.message || 'Correo o contraseña incorrectos.');
         return;
       }
 
-      const esAdmin = email.toLowerCase().includes('admin') || email.toLowerCase() === 'admin@fitstore.cl';
-      const usuarioSimulado = {
-        email,
-        nombre: esAdmin ? 'Administrador FitStore' : email.split('@')[0],
-        rol: esAdmin ? 'ROLE_ADMIN' : 'ROLE_CLIENTE',
-        tieneDescuento: email.includes('@duocuc.cl') || esAdmin
-      };
+      const emailLower = email.trim().toLowerCase();
+      const cuentasBase = [
+        { email: 'admin@fitstore.cl', password: 'admin123', nombre: 'Administrador FitStore', rol: 'ROLE_ADMIN', tieneDescuento: true },
+        { email: 'vendedor@fitstore.cl', password: 'vendedor123', nombre: 'Vendedor FitStore', rol: 'ROLE_VENDEDOR', tieneDescuento: false },
+        { email: 'carlos.h@duocuc.cl', password: 'alumno123', nombre: 'Carlos Henríquez', rol: 'ROLE_CLIENTE', tieneDescuento: true }
+      ];
+      const usuariosLocales = JSON.parse(localStorage.getItem('fitstore_usuarios') || '[]');
+      const todos = [...cuentasBase, ...usuariosLocales];
+      const encontrado = todos.find(u => u.email.toLowerCase() === emailLower);
 
-      onLogin(usuarioSimulado, null);
+      if (!encontrado) {
+        navigate('/registro', {
+          state: {
+            emailPrefill: email,
+            aviso: 'Esta cuenta no está registrada. Por favor regístrate primero.'
+          }
+        });
+        return;
+      }
+
+      if (encontrado.password && encontrado.password !== password) {
+        setError('Contraseña incorrecta. Verifica tus credenciales.');
+        return;
+      }
+
+      onLogin({
+        email: encontrado.email,
+        nombre: encontrado.nombre,
+        rol: encontrado.rol,
+        tieneDescuento: encontrado.tieneDescuento
+      }, null);
       navigate('/');
     } finally {
       setCargando(false);

@@ -13,14 +13,14 @@ const Checkout = ({ cart, productos, usuario, onCompletarOrden }) => {
     comuna: 'Providencia',
     ciudad: 'Santiago',
     metodoPago: 'TARJETA_CREDITO',
-    numeroTarjeta: '4532 •••• •••• 8821',
+    numeroTarjeta: '4532 8910 2345 8821',
     expiracion: '12/28',
-    cvv: '921',
-    simularFallo: false
+    cvv: '921'
   });
 
   const [procesando, setProcesando] = useState(false);
   const [errorStock, setErrorStock] = useState(null);
+  const [errorPago, setErrorPago] = useState(null);
 
   // Agrupar items idénticos
   const agrupados = cart.reduce((acc, producto) => {
@@ -60,6 +60,55 @@ const Checkout = ({ cart, productos, usuario, onCompletarOrden }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorStock(null);
+    setErrorPago(null);
+
+    if (!formulario.nombre.trim() || !formulario.email.trim() || !formulario.direccion.trim() || !formulario.comuna.trim()) {
+      setErrorPago('Completa todos los datos de contacto y dirección de entrega.');
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formulario.email.trim())) {
+      setErrorPago('El correo electrónico ingresado no tiene un formato válido.');
+      return;
+    }
+
+    const telDigitos = formulario.telefono.replace(/\D/g, '');
+    if (telDigitos.length < 8) {
+      setErrorPago('Ingresa un número de teléfono válido (al menos 8 dígitos).');
+      return;
+    }
+
+    // Validación de tarjeta si el método es TARJETA_CREDITO
+    let rechazoBancario = null;
+    if (formulario.metodoPago === 'TARJETA_CREDITO') {
+      const tarjetaLimpia = formulario.numeroTarjeta.replace(/[\s-]/g, '');
+      if (!/^\d{13,19}$/.test(tarjetaLimpia)) {
+        setErrorPago('El número de tarjeta debe contener entre 13 y 19 dígitos numéricos.');
+        return;
+      }
+
+      const expMatch = formulario.expiracion.trim().match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
+      if (!expMatch) {
+        setErrorPago('La fecha de expiración debe tener el formato MM/AA (ej. 12/28).');
+        return;
+      }
+      const expMes = parseInt(expMatch[1], 10);
+      const expAnio = 2000 + parseInt(expMatch[2], 10);
+      const ahora = new Date();
+      if (expAnio < ahora.getFullYear() || (expAnio === ahora.getFullYear() && expMes < ahora.getMonth() + 1)) {
+        rechazoBancario = 'La tarjeta ingresada se encuentra vencida.';
+      }
+
+      if (!/^\d{3,4}$/.test(formulario.cvv.trim())) {
+        setErrorPago('El código de seguridad (CVV) debe tener 3 o 4 dígitos.');
+        return;
+      }
+
+      if (!rechazoBancario && (tarjetaLimpia.endsWith('0000') || formulario.cvv.trim() === '000')) {
+        rechazoBancario = 'Transacción rechazada por el emisor bancario (fondos insuficientes o tarjeta bloqueada).';
+      }
+    }
 
     // Validación de stock antes de procesar
     for (const item of agrupados) {
@@ -74,16 +123,16 @@ const Checkout = ({ cart, productos, usuario, onCompletarOrden }) => {
     setProcesando(true);
 
     const datosOrden = {
-      clienteNombre: formulario.nombre,
-      clienteEmail: formulario.email,
-      telefono: formulario.telefono,
-      direccionEntrega: `${formulario.direccion}, ${formulario.comuna}, ${formulario.ciudad}`,
+      clienteNombre: formulario.nombre.trim(),
+      clienteEmail: formulario.email.trim(),
+      telefono: formulario.telefono.trim(),
+      direccionEntrega: `${formulario.direccion.trim()}, ${formulario.comuna.trim()}, ${formulario.ciudad.trim()}`,
       metodoPago: formulario.metodoPago,
       subtotalNeto: subtotalNeto,
       iva: iva,
       descuento: descuento,
       totalFinal: totalFinalPagar,
-      estado: formulario.simularFallo ? 'FALLIDA' : 'COMPLETADA',
+      estado: rechazoBancario ? 'FALLIDA' : 'COMPLETADA',
       items: agrupados.map(item => ({
         productoId: item.id,
         nombreProducto: item.nombre,
@@ -94,31 +143,31 @@ const Checkout = ({ cart, productos, usuario, onCompletarOrden }) => {
     };
 
     try {
-      if (formulario.simularFallo) {
-        // Simulación intencional de rechazo de pago (tarjeta sin fondos / timeout)
+      if (rechazoBancario) {
         setTimeout(() => {
           setProcesando(false);
           navigate('/compra-fallida', {
             state: {
-              motivo: 'Transacción rechazada por el emisor bancario (código ERR-05: Fondos insuficientes o límite excedido).',
+              motivo: rechazoBancario,
               ordenIntento: datosOrden
             }
           });
-        }, 800);
-      } else {
-        const ordenGuardada = await onCompletarOrden(datosOrden);
-        setProcesando(false);
-        navigate('/compra-exitosa', {
-          state: {
-            orden: ordenGuardada || { ...datosOrden, id: Math.floor(1000 + Math.random() * 9000) }
-          }
-        });
+        }, 600);
+        return;
       }
+
+      const ordenGuardada = await onCompletarOrden(datosOrden);
+      setProcesando(false);
+      navigate('/compra-exitosa', {
+        state: {
+          orden: ordenGuardada || { ...datosOrden, id: Math.floor(1000 + Math.random() * 9000) }
+        }
+      });
     } catch (err) {
       setProcesando(false);
       navigate('/compra-fallida', {
         state: {
-          motivo: err.message || 'No se pudo comunicar con la pasarela de pago o el servidor de pedidos.',
+          motivo: err.message || 'No se pudo procesar el pago en este momento. Intenta nuevamente.',
           ordenIntento: datosOrden
         }
       });
@@ -150,6 +199,12 @@ const Checkout = ({ cart, productos, usuario, onCompletarOrden }) => {
       {errorStock && (
         <Alert variant="danger" className="mb-4">
           <strong>Aviso de Inventario: </strong> {errorStock}
+        </Alert>
+      )}
+
+      {errorPago && (
+        <Alert variant="danger" className="mb-4">
+          <strong>Error en los datos de pago: </strong> {errorPago}
         </Alert>
       )}
 
@@ -229,9 +284,8 @@ const Checkout = ({ cart, productos, usuario, onCompletarOrden }) => {
             </Card>
 
             <Card className="bg-dark text-white border-secondary p-4 rounded-4">
-              <div className="d-flex justify-content-between align-items-center mb-3">
-                <h4 className="text-warning fs-5 fw-bold mb-0">2. Método de Pago Seguro</h4>
-                <span className="small text-muted">🔒 Encriptación SSL 256-bit</span>
+              <div className="mb-3">
+                <h4 className="text-warning fs-5 fw-bold mb-0">2. Método de Pago</h4>
               </div>
 
               <Row className="g-3 mb-3">
@@ -298,22 +352,6 @@ const Checkout = ({ cart, productos, usuario, onCompletarOrden }) => {
                   </Row>
                 </div>
               )}
-
-              {/* Interruptor para simular fallo de pago (Evaluación docente) */}
-              <div className="mt-4 pt-3 border-top border-secondary">
-                <Form.Check
-                  type="switch"
-                  id="simular-fallo"
-                  name="simularFallo"
-                  label="Simular pago rechazado / fondos insuficientes (Prueba Vista Compra Fallida)"
-                  checked={formulario.simularFallo}
-                  onChange={handleChange}
-                  className="text-warning fw-semibold"
-                />
-                <small className="text-muted d-block mt-1">
-                  Activa esta casilla para evaluar la vista de <strong>Compra Fallida</strong> según la rúbrica docente.
-                </small>
-              </div>
             </Card>
           </Col>
 
@@ -375,12 +413,12 @@ const Checkout = ({ cart, productos, usuario, onCompletarOrden }) => {
 
               <Button
                 type="submit"
-                variant={formulario.simularFallo ? 'danger' : 'warning'}
+                variant="warning"
                 size="lg"
-                className="w-100 fw-bold py-3 text-uppercase letter-spacing-1"
+                className="w-100 fw-bold py-3 text-uppercase letter-spacing-1 text-dark"
                 disabled={procesando}
               >
-                {procesando ? 'Procesando Transacción...' : formulario.simularFallo ? 'Simular Pago Fallido →' : 'Confirmar y Pagar →'}
+                {procesando ? 'Procesando Transacción...' : 'Confirmar y Pagar →'}
               </Button>
 
               <div className="text-center mt-3">

@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { Container, Form, Button, Card, Alert, Spinner } from 'react-bootstrap';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { registroApi } from '../api.js';
 
 const Registro = ({ onRegister }) => {
-  const [email, setEmail] = useState('');
+  const location = useLocation();
+  const [email, setEmail] = useState(location.state?.emailPrefill || '');
   const [password, setPassword] = useState('');
   const [confirmarPassword, setConfirmarPassword] = useState('');
   const [edad, setEdad] = useState('');
   const [nombre, setNombre] = useState('');
   const [rol, setRol] = useState('ROLE_CLIENTE');
   const [error, setError] = useState('');
+  const [aviso] = useState(location.state?.aviso || '');
   const [cargando, setCargando] = useState(false);
   const navigate = useNavigate();
 
@@ -99,6 +101,7 @@ const Registro = ({ onRegister }) => {
             </p>
           </div>
 
+          {aviso && <Alert variant="warning">{aviso}</Alert>}
           {error && <Alert variant="danger">{error}</Alert>}
 
           <Form onSubmit={handleSubmit}>
